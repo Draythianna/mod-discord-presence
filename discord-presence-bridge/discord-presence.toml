@@ -1,0 +1,83 @@
+# Settings for viper-discord-bridge.exe. Edit and save while it runs: it re-reads this file.
+
+# Your Discord application's ID (https://discord.com/developers/applications -> New Application ->
+# General Information -> Application ID). The application's NAME is what Discord shows after
+# "Playing". The VIper settings page for the mod overrides this. 100000000000000000 is a stand-in:
+# nothing is shown until you set a real one.
+client_id = "100000000000000000"
+
+# The two buttons (Join, Spectate) are built into this program and can't be set here.
+
+# The game folder (the one that has the "mods" folder). This program lives in
+# <game>\mods\viper-discord-presence\, so the default is two folders up: "../..".
+# The mod also passes the real game folder when it starts this program, and anything without a
+# "mods" folder in it is skipped, so you normally don't need to touch this.
+game_folder = "../.."
+
+# The game stops writing its state file when it is closed: after this many seconds without a
+# change the presence is cleared.
+stale_secs = 20
+
+# The game stops updating its file while paused or in a menu. After this many seconds without an
+# update the presence switches to the [scene.menu] text (the file is "stale" after stale_secs).
+menu_after_secs = 10
+
+# Show "elapsed" time since the game was first seen running.
+show_elapsed = true
+
+# Pictures: the names ("keys") of images you uploaded under Rich Presence -> Art Assets in your
+# Discord application. Leave empty for none.
+large_image = "large"
+large_text = "Grand Theft Auto VI"
+small_image = "small"
+small_text = "GTA 6"
+
+# A party shows as "(1 of 2)" after your state. Leave party_id empty (or party_max 0) for none.
+party_id = "666"
+party_size = 1
+party_max = 2
+
+# What each scene says. Words in braces are replaced:
+#   {vehicle}      the vehicle's name ("Make Name"), empty on foot
+#   {wanted}       the wanted level, 0 to 6
+#   {wanted_text}  ★1 to ★6 (empty with no wanted level)
+#   {clock}        the game clock, HH:MM
+#   {activity}     Standing, Walking, Running, Sprinting, Swimming, Falling, Driving or Flying
+#   {area}         the name of the [[area]] box the player is in (see below), or empty
+#   {speed}        speed: m/s on foot ("1.4 m/s"), knots while flying ("100 kts"), else mph ("42 mph");
+#                  {mph}, {ms}, {kmh} and {knots} always give that one unit
+#   {coords}       x, y, z in metres; {x} {y} {z} give one number each
+# Discord needs at least 2 characters in a line; shorter or empty lines are left out.
+[scene.foot]
+details = "{activity} → {coords}"
+state = "{speed} {wanted_text} → {area}"
+
+[scene.vehicle]
+details = "Driving {vehicle}"
+state = "{speed} {wanted_text} → {area}"
+
+# In an aircraft, or any vehicle that is well above the ground or water.
+[scene.flying]
+details = "Flying {vehicle}"
+state = "{speed} {wanted_text} → {area}"
+
+[scene.cutscene]
+details = "Watching a cutscene"
+state = "{area}"
+
+[scene.menu]
+details = "In the menus"
+state = ""
+
+# {area} already knows Leonida: the 20 landmarks of the Unlock Map atlas (within 350 m) and its six
+# regions (Vice City, Leonida Keys, Grassrivers, Port Gellhorn, Ambrosia, Mount Kalaga). To add your
+# own places, or to replace those, add [[area]] entries below; yours are checked first.
+# A box has two corners (x1,y1 and x2,y2, in game metres); a circle has a centre (x1,y1) and a radius r.
+# Show {coords} to find the numbers. The first place that holds the player wins.
+# To leave the built-in places out, add:   no_builtin_areas = true   (above the [scene.*] lines)
+#
+# [[area]]
+# name = "My house"
+# x1 = 350
+# y1 = -850
+# r = 60

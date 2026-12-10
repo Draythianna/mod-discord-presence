@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Discord Presence Settings</title>
+<style>
+  :root {
+    --surface: rgba(255,255,255,0.04); --border: rgba(255,255,255,0.09); --border-hi: rgba(255,255,255,0.18);
+    --text: #f4f6fb; --text-dim: #9aa4bf; --text-muted: #687391;
+    --blurple: #7c8cff; --pink: #ff3e8a; --amber: #ff9a44; --green: #34d399; --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; color: var(--text); font: 13px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; padding: 2px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 13px 14px; }
+  .title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--blurple); margin-bottom: 10px; }
+  .hint { font-size: 11.5px; color: var(--text-dim); margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-size: 11px; font-weight: 500; color: var(--text-dim); }
+  input[type=text], input[type=number] { width: 100%; background: rgba(10,12,19,.85); border: 1px solid var(--border-hi); border-radius: 8px; color: var(--text); padding: 7px 9px; font: inherit; font-size: 12.5px; outline: none; }
+  input:focus { border-color: var(--blurple); }
+  .mono { font-family: ui-monospace,"Cascadia Code",Consolas,monospace; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .row strong { display: block; font-size: 12.5px; }
+  .row span { font-size: 11.5px; color: var(--text-dim); }
+  .switch { position: relative; display: inline-flex; cursor: pointer; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .track { width: 38px; height: 21px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid var(--border-hi); position: relative; transition: background .18s; }
+  .thumb { position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: #fff; transition: transform .18s; }
+  .switch input:checked + .track { background: linear-gradient(135deg, var(--blurple), var(--pink)); border-color: transparent; }
+  .switch input:checked + .track .thumb { transform: translateX(17px); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(124,140,255,.14); color: var(--blurple); border: 0; cursor: pointer; font-family: ui-monospace,Consolas,monospace; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab { font: inherit; font-size: 11.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-hi); background: transparent; color: var(--text-dim); cursor: pointer; }
+  .tab.on { background: rgba(124,140,255,.18); color: var(--text); border-color: var(--blurple); }
+  .preview { background: #1e1f22; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .preview .head { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #b5bac1; margin-bottom: 8px; }
+  .preview .body { display: flex; gap: 12px; align-items: center; }
+  .art { position: relative; width: 62px; height: 62px; border-radius: 8px; background: #383a40; display: grid; place-items: center; font-size: 10px; color: #b5bac1; text-align: center; padding: 3px; flex-shrink: 0; word-break: break-all; }
+  .art .small { position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; border-radius: 50%; background: #4e5058; border: 2px solid #1e1f22; font-size: 8px; display: grid; place-items: center; padding: 0; overflow: hidden; }
+  .lines { min-width: 0; font-size: 13px; line-height: 1.35; }
+  .lines .app { font-weight: 700; }
+  .lines div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #dbdee1; }
+  .btns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .btns div { text-align: center; border: 1px solid #4e5058; border-radius: 6px; padding: 5px; font-size: 12px; color: #dbdee1; }
+  .warn { color: var(--amber); font-size: 12px; }
+  .warn li { margin-left: 16px; }
+  .actions { display: flex; align-items: center; gap: 12px; }
+  button.save { font: inherit; font-weight: 600; padding: 8px 18px; border: 0; border-radius: 9px; cursor: pointer; color: #fff; background: linear-gradient(135deg, var(--blurple), var(--pink)); }
+  #status { font-size: 12px; color: var(--text-dim); }
+  #status.ok { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <div class="card">
+    <div class="title">Discord</div>
+    <div class="grid">
+      <div class="field full">
+        <label for="client_id">Application ID</label>
+        <input type="text" id="client_id" class="mono" placeholder="17 to 20 digits" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="stale_secs">Clear presence after (seconds without the game)</label>
+        <input type="number" id="stale_secs" min="5" max="600" />
+      </div>
+      <div class="field">
+        <label for="idle_menu_secs">No movement for (seconds) = menu text (0 = off, needs a game restart)</label>
+        <input type="number" id="idle_menu_secs" min="0" max="600" />
+      </div>
+      <div class="field">
+        <label for="menu_after_secs">Show the menu text after (seconds without game updates)</label>
+        <input type="number" id="menu_after_secs" min="3" max="120" />
+      </div>
+      <div class="field">
+        <label for="interval_ms">Game writes its state every (ms, needs a game restart)</label>
+        <input type="number" id="interval_ms" min="1000" max="60000" step="500" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><strong>Show elapsed time</strong><span>"00:12:34 elapsed" since the game was first seen running</span></div>
+      <label class="switch"><input type="checkbox" id="show_elapsed" /><span class="track"><span class="thumb"></span></span></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><strong>Start the bridge with the game</strong><span>The mod runs viper-discord-bridge.exe for you (needs a game restart)</span></div>
+      <label class="switch"><input type="checkbox" id="launch_bridge" /><span class="track"><span class="thumb"></span></span></label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div><strong>Show the bridge window</strong><span>Off = hidden. Turn on to see its messages (needs a game restart)</span></div>
+      <label class="switch"><input type="checkbox" id="bridge_window" /><span class="track"><span class="thumb"></span></span></label>
+    </div>
+    <p class="hint">The two buttons (Join, Spectate) are built into the bridge and can't be changed here. Changes here apply within a few seconds.</p>
+  </div>
+
+  <div class="card">
+    <div class="title">What each moment says</div>
+    <div class="grid">
+      <div class="field"><label for="foot_details">On foot: top line</label><input type="text" id="foot_details" /></div>
+      <div class="field"><label for="foot_state">On foot: second line</label><input type="text" id="foot_state" /></div>
+      <div class="field"><label for="vehicle_details">In a vehicle: top line</label><input type="text" id="vehicle_details" /></div>
+      <div class="field"><label for="vehicle_state">In a vehicle: second line</label><input type="text" id="vehicle_state" /></div>
+      <div class="field"><label for="flying_details">Flying: top line</label><input type="text" id="flying_details" /></div>
+      <div class="field"><label for="flying_state">Flying: second line</label><input type="text" id="flying_state" /></div>
+      <div class="field"><label for="cutscene_details">Cutscene: top line</label><input type="text" id="cutscene_details" /></div>
+      <div class="field"><label for="cutscene_state">Cutscene: second line</label><input type="text" id="cutscene_state" /></div>
+      <div class="field"><label for="menu_details">Menus / loading: top line</label><input type="text" id="menu_details" /></div>
+      <div class="field"><label for="menu_state">Menus / loading: second line</label><input type="text" id="menu_state" /></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="hint">Click a word to add it to the line you are editing. Empty lines are hidden. Discord needs at least 2 characters in a line.</p>
+  </div>
+
+  <div class="card">
+    <div class="title">Pictures</div>
+    <div class="grid">
+      <div class="field"><label for="large_image">Large image name</label><input type="text" id="large_image" class="mono" placeholder="large" /></div>
+      <div class="field"><label for="large_text">Large image hover text</label><input type="text" id="large_text" /></div>
+      <div class="field"><label for="small_image">Small image name</label><input type="text" id="small_image" class="mono" placeholder="small" /></div>
+      <div class="field"><label for="small_text">Small image hover text</label><input type="text" id="small_text" /></div>
+    </div>
+    <p class="hint">Use the names you gave your images under Rich Presence → Art Assets in your Discord application (1024×1024 PNG, JPG or WebP). A new image can take several minutes to appear.</p>
+  </div>
+
+  <div class="card">
+    <div class="title">Party</div>
+    <div class="grid3">
+      <div class="field"><label for="party_id">Party ID (empty = none)</label><input type="text" id="party_id" class="mono" /></div>
+      <div class="field"><label for="party_size">Players now</label><input type="number" id="party_size" min="0" max="99" /></div>
+      <div class="field"><label for="party_max">Players max (0 = no party)</label><input type="number" id="party_max" min="0" max="99" /></div>
+    </div>
+    <p class="hint">The party is a label ("1 of 2"); it doesn't track real players. The Application ID and the two buttons (Join, Spectate) are built into the bridge and can't be changed here.</p>
+  </div>
+
+  <div class="card">
+    <div class="title">Preview</div>
+    <div class="tabs" id="tabs"></div>
+    <div class="preview">
+      <div class="head">Playing a game</div>
+      <div class="body">
+        <div class="art"><span id="pvLarge">no image</span><span class="small" id="pvSmall"></span></div>
+        <div class="lines">
+          <div class="app">Playing</div>
+          <div id="pvDetails"></div>
+          <div id="pvState"></div>
+          <div id="pvTime"></div>
+        </div>
+      </div>
+      <div class="btns" id="pvButtons"></div>
+    </div>
+    <p class="hint">Sample values: Walking, Bravado Banshee, ★2, 14:30, Downtown, 120, -45, 8. {area} names come from [[area]] boxes in discord-presence.toml. Picture names stand in for the images.</p>
+  </div>
+
+  <ul class="warn" id="warnings"></ul>
+  <div class="actions">
+    <button class="save" id="save">Save</button>
+    <span id="status"></span>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Keys of the mod's [mod] table. The bridge reads the same names.
+  const TEXT = ["client_id","large_image","large_text","small_image","small_text","party_id",
+        "foot_details","foot_state","vehicle_details","vehicle_state","flying_details","flying_state","cutscene_details","cutscene_state","menu_details","menu_state"];
+  const NUM = ["stale_secs","idle_menu_secs","menu_after_secs","interval_ms","party_size","party_max"];
+  const DEFAULTS = {
+    client_id: "", stale_secs: 20, idle_menu_secs: 20, menu_after_secs: 10, interval_ms: 5000, show_elapsed: true,
+    large_image: "", large_text: "", small_image: "", small_text: "",
+    party_id: "", party_size: 1, party_max: 0,
+    foot_details: "{activity} → {coords}", foot_state: "{speed} {wanted_text} → {area}",
+    vehicle_details: "Driving {vehicle}", vehicle_state: "{speed} {wanted_text} → {area}",
+    flying_details: "Flying {vehicle}", flying_state: "{speed} {wanted_text} → {area}",
+    cutscene_details: "Watching a cutscene", cutscene_state: "{area}",
+    menu_details: "In the menus", menu_state: "",
+  };
+  const SCENES = [["foot","On foot"],["vehicle","In a vehicle"],["flying","Flying"],["cutscene","Cutscene"],["menu","Menus"]];
+  const SAMPLE = { vehicle: "Bravado Banshee", wanted: "2", wanted_text: "★2", clock: "14:30", speed: "1.4 m/s", ms: "1.4 m/s", mph: "3 mph", kmh: "68 km/h", knots: "36 kts", activity: "Walking", area: "Downtown", coords: "120, -45, 8", x: "120", y: "-45", z: "8" };
+  const $ = (id) => document.getElementById(id);
+  let parsed = { keys: {}, mod: {} };
+  let scene = "vehicle";
+  let lastField = "vehicle_details";
+
+  const expand = (t) => String(t || "").replace(/\{(\w+)\}/g, (m, k) => (k in SAMPLE ? SAMPLE[k] : m)).replace(/ {2,}/g, " ").trim();
+  const line = (t) => { const s = expand(t); return s.length >= 2 ? s.slice(0, 128) : ""; };
+
+  // The launcher's parser turns number-like text into JS numbers, which rounds a long Application ID.
+  // So the [mod] values are read from the raw file text, as text.
+  function readMod(raw) {
+    const out = {};
+    let sec = "";
+    for (const line of String(raw || "").split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t[0] === "#") continue;
+      const h = t.match(/^\[(.+)\]$/);
+      if (h) { sec = h[1].trim(); continue; }
+      if (sec !== "mod") continue;
+      const eq = t.indexOf("=");
+      if (eq <= 0) continue;
+      const k = t.slice(0, eq).trim();
+      let v = t.slice(eq + 1).trim();
+      if (v.startsWith('"') && v.endsWith('"') && v.length >= 2) v = v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+      else if (v === "true" || v === "false") v = v === "true";
+      out[k] = v;
+    }
+    return out;
+  }
+
+  function apply(p, raw) {
+    parsed = { keys: (p && p.keys) || {}, mod: (p && p.mod) || {} };
+    const m = { ...DEFAULTS, ...parsed.mod, ...(raw !== undefined ? readMod(raw) : {}) };
+    for (const k of TEXT) $(k).value = m[k] ?? "";
+    for (const k of NUM) $(k).value = m[k] ?? DEFAULTS[k];
+    $("show_elapsed").checked = m.show_elapsed !== false && m.show_elapsed !== "false";
+    $("launch_bridge").checked = m.launch_bridge !== false && m.launch_bridge !== "false";
+    $("bridge_window").checked = m.bridge_window === true || m.bridge_window === "true";
+    render();
+  }
+
+  function collect() {
+    const m = {};
+    for (const k of TEXT) m[k] = $(k).value.trim();
+    for (const k of NUM) { const n = parseInt($(k).value, 10); m[k] = Number.isFinite(n) ? n : DEFAULTS[k]; }
+    m.show_elapsed = $("show_elapsed").checked;
+    m.launch_bridge = $("launch_bridge").checked;
+    m.bridge_window = $("bridge_window").checked;
+    return m;
+  }
+
+  function render() {
+    const m = collect();
+    const tabs = $("tabs"); tabs.innerHTML = "";
+    for (const [id, name] of SCENES) {
+      const b = document.createElement("button");
+      b.className = "tab" + (id === scene ? " on" : ""); b.textContent = name;
+      b.onclick = () => { scene = id; render(); };
+      tabs.appendChild(b);
+    }
+    $("pvDetails").textContent = line(m[scene + "_details"]);
+    $("pvState").textContent = line(m[scene + "_state"]);
+    $("pvTime").textContent = m.show_elapsed ? "00:12:34 elapsed" : "";
+    $("pvLarge").textContent = m.large_image || "no image";
+    $("pvSmall").textContent = m.small_image || "";
+    $("pvSmall").style.display = m.small_image ? "grid" : "none";
+    const btns = $("pvButtons"); btns.innerHTML = "";
+    for (const label of ["Join", "Spectate"]) { const d = document.createElement("div"); d.textContent = label; btns.appendChild(d); }
+    const w = [];
+    for (const [id, name] of SCENES) for (const f of ["details", "state"]) {
+      const raw = expand(m[id + "_" + f]);
+      if (raw.length === 1) w.push(name + " (" + f + "): one character is hidden by Discord; use at least 2.");
+    }
+    if (!m.client_id || /^1?0{10,}$/.test(m.client_id)) w.push("Enter your Application ID, or nothing is shown in Discord.");
+    else if (!/^\d{17,20}$/.test(m.client_id)) w.push("The Application ID should be 17 to 20 digits.");
+    if (m.party_max > 0 && m.party_size > m.party_max) w.push("Players now is higher than players max; it will be shown as the maximum.");
+    if (m.party_max > 0 && !m.party_id) w.push("A party needs a Party ID to be shown.");
+    $("warnings").innerHTML = w.map((t) => "<li>" + t.replace(/</g, "&lt;") + "</li>").join("");
+  }
+
+  const chips = $("chips");
+  for (const word of ["{activity}", "{vehicle}", "{wanted_text}", "{wanted}", "{clock}", "{speed}", "{mph}", "{ms}", "{kmh}", "{knots}", "{area}", "{coords}"]) {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = word;
+    b.onclick = () => { const f = $(lastField); f.value = (f.value + " " + word).trim(); render(); f.focus(); };
+    chips.appendChild(b);
+  }
+  for (const k of [...TEXT, ...NUM, "show_elapsed", "launch_bridge", "bridge_window"]) {
+    $(k).addEventListener("input", () => { if (/_(details|state)$/.test(k)) lastField = k; render(); });
+    $(k).addEventListener("change", render);
+  }
+
+  $("save").onclick = () => {
+    const mod = { ...(parsed.mod || {}), ...collect() };
+    for (const k of ["button1_label", "button1_url", "button2_label", "button2_url"]) delete mod[k]; // locked in the bridge
+    window.viperMod.saveParsed({ keys: parsed.keys || {}, mod });
+    const st = $("status"); st.className = "ok"; st.textContent = "Saved. The bridge picks it up within a few seconds.";
+    setTimeout(() => { st.textContent = ""; st.className = ""; }, 4000);
+  };
+
+  apply({ keys: {}, mod: {} });
+  window.viperMod.onConfig((raw, p) => apply(p, raw));
+})();
+</script>
+</body>
+</html>

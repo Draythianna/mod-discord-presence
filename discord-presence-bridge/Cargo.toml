@@ -1,0 +1,20 @@
+[package]
+name = "viper-discord-bridge"
+description = "Companion for the VIper Discord presence mod: shows what you are doing in the game as a Discord Rich Presence."
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
